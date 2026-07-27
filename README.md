@@ -25,7 +25,7 @@ Esta infraestructura fue seleccionada contemplando la escala y la sensibilidad d
 ### 2. Visión de Integración (SAP)
 Como coordinador del sistema, ¿cómo plantearías la convivencia, validación previa y sincronización de este flujo de carga de datos con nuestro entorno SAP central?
 
-Planteo la convivencia de este MVP como un sistema satélite ágil, diseñado para capturar datos desde operadores móviles o vendedores, mientras que SAP se mantiene inalterable como el ERP central y única fuente de la verdad. Al combinar una mentalidad estructurada con el enfoque en la limpieza y análisis de la información, el plan de integración consta de tres fases:
+Planteo la convivencia de este MVP como un sistema satélite ágil, diseñado para capturar datos desde operadores móviles o vendedores, mientras que SAP se mantiene inalterable como el ERP central y única fuente de la verdad. Al combinar una mentalidad estructurada con el enfoque en la limpieza y análisis de la información, el plan de integración consta de cuatro fases:
 
 **a. Evolución de la Base de Datos:** Para pasar a un entorno productivo, el primer paso natural es migrar de la actual base de datos local (SQLite) a un motor relacional más robusto, seguro y escalable, como **SQL Server**. Esto permitirá manejar múltiples transacciones concurrentes, respaldos automáticos y esquemas de permisos más rígidos.
 
