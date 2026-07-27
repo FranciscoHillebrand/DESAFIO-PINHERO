@@ -238,13 +238,21 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
             st.caption("📍 *Hacé clic en este mapa para capturar la nueva ubicación de la máquina*")
             
             # --- LÓGICA DEL PIN TEMPORAL CUANDO SE SELECCIONA UNA NUEVA UBICACIÓN ---
-            # Leemos las coordenadas guardadas en la memoria de sesión si el usuario hizo clic en el mapa
+            # 1. Inicializamos una variable persistente si no existe
+            if "coordenadas_click" not in st.session_state:
+                st.session_state.coordenadas_click = {"lat": None, "lon": None}
+
+            # 2. Leemos el estado del mapa
             estado_mapa_chico = st.session_state.get("mapa_chico")
-            coord_clic_lat, coord_clic_lon = None, None
-            
+
+            # 3. Si detectamos un clic NUEVO, lo guardamos en nuestra variable persistente
             if estado_mapa_chico and estado_mapa_chico.get("last_clicked"):
-                coord_clic_lat = estado_mapa_chico["last_clicked"]["lat"]
-                coord_clic_lon = estado_mapa_chico["last_clicked"]["lng"]
+                st.session_state.coordenadas_click["lat"] = estado_mapa_chico["last_clicked"]["lat"]
+                st.session_state.coordenadas_click["lon"] = estado_mapa_chico["last_clicked"]["lng"]
+
+            # 4. Asignamos las variables que usará el resto de tu código a partir de la memoria segura
+            coord_clic_lat = st.session_state.coordenadas_click["lat"]
+            coord_clic_lon = st.session_state.coordenadas_click["lon"]
 
             # Creamos el mapa chico que se ve en el formulario
             mapa_seleccion = folium.Map(location=[-27.36708, -55.89608], zoom_start=11)
@@ -306,6 +314,10 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
                         database.actualizar_ubicacion_maquina(id_maquina, nuevo_estado, nueva_lat, nueva_lon)
                         
                         st.success(f"Datos de {maquina_sel} actualizados correctamente.")
+                        
+                        # --- NUEVO: Limpiamos el pin temporal ---
+                        st.session_state.coordenadas_click = {"lat": None, "lon": None}
+                        
                         time.sleep(1.5)
                         st.rerun()
             else:
