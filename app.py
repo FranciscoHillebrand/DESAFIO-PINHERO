@@ -237,88 +237,91 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
             st.subheader("Actualizar Perforadora")
             st.caption("📍 *Hacé clic en este mapa para capturar la nueva ubicación de la máquina*")
             
-            # --- LÓGICA DEL PIN TEMPORAL CUANDO SE SELECCIONA UNA NUEVA UBICACIÓN ---
-            # 1. Inicializamos una variable persistente si no existe
-            if "coordenadas_click" not in st.session_state:
-                st.session_state.coordenadas_click = {"lat": None, "lon": None}
+            # --- 1. SELECCIÓN DE EQUIPO PRIMERO ---
+            if not df_maquinas.empty:
+                # Usar el nombre de columna dinámico como estaba en tu código
+                col_nombre = 'nombre_maquina' if 'nombre_maquina' in df_maquinas.columns else df_maquinas.columns[1]
+                lista_maquinas = df_maquinas[col_nombre].tolist()
+                
+                maquina_sel = st.selectbox("Seleccionar Equipo", lista_maquinas)
+                datos_maq = df_maquinas[df_maquinas[col_nombre] == maquina_sel].iloc[0]
+                
+                # Si el usuario cambia de máquina en el selectbox, borramos la memoria del clic
+                if "maquina_memoria" not in st.session_state or st.session_state.maquina_memoria != maquina_sel:
+                    st.session_state.maquina_memoria = maquina_sel
+                    st.session_state.clic_lat = None
+                    st.session_state.clic_lon = None
+            else:
+                st.warning("Debe cargar máquinas en la base de datos primero.")
+                st.stop() # Detenemos la ejecución de esta columna si no hay máquinas
 
-            # 2. Leemos el estado del mapa
-            estado_mapa_chico = st.session_state.get("mapa_chico")
-
-            # 3. Si detectamos un clic NUEVO, lo guardamos en nuestra variable persistente
-            if estado_mapa_chico and estado_mapa_chico.get("last_clicked"):
-                st.session_state.coordenadas_click["lat"] = estado_mapa_chico["last_clicked"]["lat"]
-                st.session_state.coordenadas_click["lon"] = estado_mapa_chico["last_clicked"]["lng"]
-
-            # 4. Asignamos las variables que usará el resto de tu código a partir de la memoria segura
-            coord_clic_lat = st.session_state.coordenadas_click["lat"]
-            coord_clic_lon = st.session_state.coordenadas_click["lon"]
-
-            # Creamos el mapa chico que se ve en el formulario
+            # --- 2. DIBUJAR EL MAPA ---
             mapa_seleccion = folium.Map(location=[-27.36708, -55.89608], zoom_start=11)
             
-            if not df_maquinas.empty:
-                for _, row in df_maquinas.iterrows():
-                    if pd.notnull(row['latitud']) and pd.notnull(row['longitud']):
-                        color = 'green' if row['estado_operativo'] == 'Activa' else 'orange' if row['estado_operativo'] == 'En Mantenimiento' else 'red'
-                        folium.Marker(
-                            location=[row['latitud'], row['longitud']],
-                            tooltip=row.get('nombre_maquina', 'Máquina'),
-                            icon=folium.Icon(color=color, icon="info-sign")
-                        ).add_to(mapa_seleccion)
+            # Dibujamos todas las máquinas guardadas en la BD
+            for _, row in df_maquinas.iterrows():
+                if pd.notnull(row['latitud']) and pd.notnull(row['longitud']):
+                    color = 'green' if row['estado_operativo'] == 'Activa' else 'orange' if row['estado_operativo'] == 'En Mantenimiento' else 'red'
+                    folium.Marker(
+                        location=[row['latitud'], row['longitud']],
+                        tooltip=row.get('nombre_maquina', 'Máquina'),
+                        icon=folium.Icon(color=color, icon="info-sign")
+                    ).add_to(mapa_seleccion)
 
-            # Dibujamos el pin temporal violeta si detectamos el clic del usuario
-            if coord_clic_lat is not None and coord_clic_lon is not None:
+            # Dibujamos el pin temporal violeta si hay un clic guardado
+            if st.session_state.get("clic_lat") is not None:
                 folium.Marker(
-                    location=[coord_clic_lat, coord_clic_lon],
+                    location=[st.session_state.clic_lat, st.session_state.clic_lon],
                     tooltip="📍 Nueva Ubicación Seleccionada",
                     icon=folium.Icon(color="purple", icon="pushpin")
                 ).add_to(mapa_seleccion)
 
-            st_folium(mapa_seleccion, width="100%", height=250, returned_objects=["last_clicked"], key="mapa_chico")
+            # Renderizamos y capturamos directamente los datos del mapa
+            datos_mapa = st_folium(mapa_seleccion, width="100%", height=250, returned_objects=["last_clicked"], key="mapa_chico")
             
-            # --- SELECCIÓN DE EQUIPO EN EL FORMULARIO ---
-            if not df_maquinas.empty:
-                col_nombre = 'nombre_maquina' if 'nombre_maquina' in df_maquinas.columns else df_maquinas.columns[1]
-                lista_maquinas = df_maquinas[col_nombre].tolist()
+            # --- 3. PROCESAR EL CLIC ---
+            if datos_mapa and datos_mapa.get("last_clicked"):
+                lat_click = datos_mapa["last_clicked"]["lat"]
+                lon_click = datos_mapa["last_clicked"]["lng"]
                 
-                # NOTA: Este selectbox se mantiene FUERA del st.form para que, 
-                # al cambiar de equipo, la página se recargue y cargue sus coordenadas al instante.
-                maquina_sel = st.selectbox("Seleccionar Equipo", lista_maquinas)
-                datos_maq = df_maquinas[df_maquinas[col_nombre] == maquina_sel].iloc[0]
-                
-                # --- EDICIÓN DE MAQUINA ---
-                opciones_estado = ["Activa", "En Mantenimiento", "Inactiva"]
-                estado_actual = datos_maq['estado_operativo']
-                indice_actual = opciones_estado.index(estado_actual) if estado_actual in opciones_estado else 0
-                
-                nuevo_estado = st.selectbox("Nuevo Estado", opciones_estado, index=indice_actual)
-                
-                col_lat, col_lon = st.columns(2)
-                with col_lat:
-                    lat_actual = float(datos_maq['latitud']) if pd.notnull(datos_maq['latitud']) else -27.36708
-                    default_lat = coord_clic_lat if coord_clic_lat is not None else lat_actual
-                    nueva_lat = st.number_input("Latitud", value=default_lat, format="%.6f")
-                    
-                with col_lon:
-                    lon_actual = float(datos_maq['longitud']) if pd.notnull(datos_maq['longitud']) else -55.89608
-                    default_lon = coord_clic_lon if coord_clic_lon is not None else lon_actual
-                    nueva_lon = st.number_input("Longitud", value=default_lon, format="%.6f")
-
-                
-                btn_actualizar_maq = st.button("Guardar Cambios", type="primary")
-
-                if btn_actualizar_maq:
-                    id_maquina = int(datos_maq['id'])
-                    database.actualizar_ubicacion_maquina(id_maquina, nuevo_estado, nueva_lat, nueva_lon)
-                    
-                    st.success(f"Datos de {maquina_sel} actualizados correctamente.")
-                    
-                    # Limpiamos el pin temporal de la memoria
-                    st.session_state.coordenadas_click = {"lat": None, "lon": None}
-                    
-                    time.sleep(1.5)
+                # Si detecta un clic nuevo, lo guarda y recarga la página al instante para actualizar todo
+                if lat_click != st.session_state.get("clic_lat") or lon_click != st.session_state.get("clic_lon"):
+                    st.session_state.clic_lat = lat_click
+                    st.session_state.clic_lon = lon_click
                     st.rerun()
+
+            # --- 4. CAMPOS DE EDICIÓN ---
+            opciones_estado = ["Activa", "En Mantenimiento", "Inactiva"]
+            estado_actual = datos_maq['estado_operativo']
+            indice_actual = opciones_estado.index(estado_actual) if estado_actual in opciones_estado else 0
+            
+            nuevo_estado = st.selectbox("Nuevo Estado", opciones_estado, index=indice_actual)
+            
+            # Definimos qué coordenadas mostrar en los campos (las del clic reciente, o las de la DB)
+            lat_mostrar = st.session_state.clic_lat if st.session_state.get("clic_lat") is not None else (float(datos_maq['latitud']) if pd.notnull(datos_maq['latitud']) else -27.36708)
+            lon_mostrar = st.session_state.clic_lon if st.session_state.get("clic_lon") is not None else (float(datos_maq['longitud']) if pd.notnull(datos_maq['longitud']) else -55.89608)
+
+            col_lat, col_lon = st.columns(2)
+            with col_lat:
+                # TRUCO MAESTRO: 'key' dinámico concatenado al valor.
+                # Esto obliga a Streamlit a actualizar la caja numérica inmediatamente.
+                nueva_lat = st.number_input("Latitud", value=lat_mostrar, format="%.6f", key=f"lat_{lat_mostrar}")
+            with col_lon:
+                nueva_lon = st.number_input("Longitud", value=lon_mostrar, format="%.6f", key=f"lon_{lon_mostrar}")
+
+            btn_actualizar_maq = st.button("Guardar Cambios", type="primary")
+
+            if btn_actualizar_maq:
+                id_maquina = int(datos_maq['id'])
+                database.actualizar_ubicacion_maquina(id_maquina, nuevo_estado, nueva_lat, nueva_lon)
+                
+                st.success(f"Datos de {maquina_sel} actualizados correctamente.")
+                
+                # Limpiamos las memorias tras guardar exitosamente
+                st.session_state.clic_lat = None
+                st.session_state.clic_lon = None
+                time.sleep(1.5)
+                st.rerun()
             else:
                 st.warning("Debe cargar máquinas en la base de datos primero.")
                 
