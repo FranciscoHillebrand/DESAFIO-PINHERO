@@ -1,0 +1,165 @@
+/* =========================================
+   1. ESTILOS PARA EL HEADER DE LA PÁGINA
+========================================= */
+div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div:nth-child(2) {
+    position: sticky !important;
+    top: 2.875rem !important; 
+    z-index: 9999 !important;
+    background-color: white !important;
+    border-bottom: 2px solid #f0f2f6 !important;
+    
+    /* Necesario para que el header ocupe el 100% del ancho de la pantalla*/
+    width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    max-width: 100vw !important;
+    
+    /* Espaciado interno y margen inferior para no tapar los lotes */
+    padding: 15px 5% 15px 5% !important; 
+    margin-bottom: 30px !important; 
+}
+
+/* Menú en Escritorio */
+div[data-testid="stRadio"] {
+    display: flex !important;
+    align-items: flex-end !important;
+}
+div[data-testid="stRadioGroup"] {
+    justify-content: flex-end !important;
+    gap: 15px !important;
+}
+/* =========================================
+   2. ESTILOS DE FORMULARIOS
+========================================= */
+
+/* 1. Cajas de Texto (Nombre, Apellido, DNI) */
+div[data-testid="stTextInputRootElement"] {
+    border: 2px solid #d2e3fc !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+}
+
+/* 2. Selectores (Listas desplegables) */
+div[data-testid="stSelectbox"] div[role="group"] {
+    border: 2px solid #d2e3fc !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+}
+
+/* 3. Input de números y fechas */
+div[data-testid="stNumberInputContainer"],
+div[data-testid="stDateInput"] div[data-baseweb="input"] {
+    border: 2px solid #d2e3fc  !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+}
+
+/* 4. Efecto Focus (Iluminación al hacer clic en cualquier campo) */
+div[data-testid="stTextInputRootElement"]:focus-within,
+div[data-testid="stSelectbox"] div[role="group"]:focus-within,
+div[data-testid="stNumberInputContainer"]:focus-within,
+div[data-testid="stDateInput"] div[data-baseweb="input"]:focus-within {
+    box-shadow: 0 0 8px rgba(5, 83, 198, 0.5) !important;
+    border-color: #d2e3fc !important;
+}
+
+/* 5. Borde unificado para el contenedor general del Formulario */
+div[data-testid="stForm"] {
+    border: 2px solid #d2e3fc !important;
+    border-radius: 8px !important;
+}
+
+/* =========================================
+   3. FOOTER 100% PANTALLA
+========================================= */
+
+/* Oculta y ELIMINA por completo el espacio del footer nativo de Streamlit */
+footer {
+    display: none !important;
+}
+
+/* Elimina el margen interior inferior que Streamlit agrega por defecto */
+.block-container {
+    padding-bottom: 0rem !important;
+}
+
+/* Fuerza al footer a salirse del contenedor principal y ocupar todo el viewport */
+.footer-container {
+    background-color: #0553C6;
+    color: #ffffff;
+    padding: 30px 10%;
+    margin-top: 50px;
+    border-radius: 0px;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+
+    /* Truco CSS para 100% de ancho en Streamlit */
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.footer-column {
+    text-align: center;
+    min-width: 200px;
+    margin-bottom: 15px;
+}
+
+.footer-column h4 {
+    color: #ffffff;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.footer-column p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+/* =========================================
+   4. ADAPTACIÓN PARA CELULARES (Alinear el contenido a la izquierda)
+========================================= */
+@media screen and (max-width: 768px) {
+    /* Permitimos que el bloque se apile limpiamente o mantenga una estructura cómoda */
+    div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div:nth-child(2) [data-testid="stHorizontalBlock"] {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 15px !important;
+    }
+    
+    div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div:nth-child(2) [data-testid="column"] {
+        padding: 0 !important;
+        min-width: 0 !important;
+    }
+
+    /* Ocultamos el <br> que generaba el espacio molesto */
+    div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div:nth-child(2) [data-testid="column"]:last-child > div > div:first-child {
+        display: none !important;
+    }
+
+    /* ALINEAMOS EL TEXTO DE LOS MÓDULOS A LA IZQUIERDA */
+    div[data-testid="stRadioGroup"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important; /* <--- Alineado a la izquierda */
+        width: 100% !important;
+        gap: 4px !important;
+    }
+
+    /* Tamaño cómodo para el logo */
+    div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div:nth-child(2) img {
+        max-width: 55px !important;
+        height: auto !important;
+        margin-bottom: 0 !important;
+        display: block !important;
+    }
+
+    /* Texto de los módulos adaptado y alineado a la izquierda */
+    div[data-testid="stRadioGroup"] label p {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        text-align: left !important;
+    }
+}
