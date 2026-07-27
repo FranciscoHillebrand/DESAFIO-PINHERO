@@ -1,2 +1,2 @@
-# DESAF-O-PINHERO
+# DESAFIO-PINHERO
 Este repositorio almacena los documentos necesarios para el desarrollo del desafío de la empresa GRUPO PINHERO
