@@ -211,7 +211,7 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
         st.markdown("---")
 
         # ------------------------------------------
-        # 2. SECCIÓN TABLA Y FORMULARIO (Con Mapa Chico)
+        # 2. SECCIÓN TABLA Y FORMULARIO (Que contiene el Mapa más pequeño)
         # ------------------------------------------
         col_tabla, col_form = st.columns([1.5, 1])
 
@@ -284,7 +284,7 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
                 lat_click = datos_mapa["last_clicked"]["lat"]
                 lon_click = datos_mapa["last_clicked"]["lng"]
                 
-                # Si detecta un clic nuevo, lo guarda y recarga la página al instante para actualizar todo
+                # Si detecta un clic nuevo, lo guarda y recarga la página al instante para actualizar la información de la máquina
                 if lat_click != st.session_state.get("clic_lat") or lon_click != st.session_state.get("clic_lon"):
                     st.session_state.clic_lat = lat_click
                     st.session_state.clic_lon = lon_click
@@ -303,7 +303,7 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
 
             col_lat, col_lon = st.columns(2)
             with col_lat:
-                # TRUCO MAESTRO: 'key' dinámico concatenado al valor.
+                # Usamos un 'key' dinámico concatenado al valor.
                 # Esto obliga a Streamlit a actualizar la caja numérica inmediatamente.
                 nueva_lat = st.number_input("Latitud", value=lat_mostrar, format="%.6f", key=f"lat_{lat_mostrar}")
             with col_lon:
@@ -322,8 +322,7 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
                 st.session_state.clic_lon = None
                 time.sleep(1.5)
                 st.rerun()
-            else:
-                st.warning("Debe cargar máquinas en la base de datos primero.")
+            
                 
     except Exception as e:
         st.error(f"Error al conectar con la tabla de máquinas: {e}")
