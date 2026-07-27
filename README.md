@@ -15,8 +15,11 @@ Para garantizar un equilibrio perfecto entre accesibilidad inmediata y seguridad
 Esta infraestructura fue seleccionada contemplando la escala y la sensibilidad de los datos que maneja una empresa grande:
 
 **a. Acceso Ágil pero Seguro:** El personal directivo y administrativo puede acceder al portal web desde cualquier dispositivo sin necesidad de instalar software de terceros ni configurar complejas VPNs, eliminando cualquier fricción técnica. Sin embargo, la plataforma está preparada para integrar capas de autenticación (como Single Sign-On o listas blancas de correos corporativos) para restringir la visibilidad estrictamente al personal autorizado.
+
 **b. Infraestructura Preparada para Seguridad y Escalabilidad:** Si bien este MVP opera de manera autónoma para demostración, la infraestructura cloud elegida (Streamlit) cuenta de forma nativa con gestión de secretos (`Secrets management`). Esto garantiza que, en la siguiente fase donde el sistema se conecte a bases de datos productivas o al entorno SAP, las credenciales, tokens y variables de entorno corporativas se configurarán de forma segura en el servidor, sin quedar jamás expuestas en el código fuente del repositorio.
+
 **c. Despliegue Continuo (CI/CD):** Al estar vinculado al repositorio, cualquier parche de seguridad o actualización funcional se despliega automáticamente en cuestión de minutos. Esto garantiza que la empresa siempre opere sobre la versión más estable y segura, sin interrumpir el flujo de trabajo remoto.
+
 **d. Agilidad en la Interacción:** El uso de Streamlit permite procesar las entradas (como clics en el mapa o envío de formularios) de forma dinámica, brindando un feedback visual rápido (mensajes de éxito y recarga de estado) esencial para que el usuario remoto tenga certeza de que su trabajo fue guardado.
 
 ### 2. Visión de Integración (SAP)
