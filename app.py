@@ -315,7 +315,7 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
                         
                         st.success(f"Datos de {maquina_sel} actualizados correctamente.")
                         
-                        # --- NUEVO: Limpiamos el pin temporal ---
+                        # ---Limpiamos el pin temporal ---
                         st.session_state.coordenadas_click = {"lat": None, "lon": None}
                         
                         time.sleep(1.5)
