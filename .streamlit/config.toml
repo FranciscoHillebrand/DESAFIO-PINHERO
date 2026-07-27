@@ -1,0 +1,7 @@
+# Configuración general para los estilos de la página
+[theme]
+primaryColor = "#0553C6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0553C6"
+font = "sans serif"
