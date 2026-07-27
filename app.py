@@ -287,39 +287,38 @@ elif modulo_seleccionado == "Emana (Operaciones Móviles)":
                 maquina_sel = st.selectbox("Seleccionar Equipo", lista_maquinas)
                 datos_maq = df_maquinas[df_maquinas[col_nombre] == maquina_sel].iloc[0]
                 
-                # --- EL FORMULARIO DE EDICIÓN ---
-                with st.form("form_actualizar_maquina", clear_on_submit=False):
-                    opciones_estado = ["Activa", "En Mantenimiento", "Inactiva"]
-                    estado_actual = datos_maq['estado_operativo']
-                    indice_actual = opciones_estado.index(estado_actual) if estado_actual in opciones_estado else 0
+                # --- EDICIÓN DE MAQUINA ---
+                opciones_estado = ["Activa", "En Mantenimiento", "Inactiva"]
+                estado_actual = datos_maq['estado_operativo']
+                indice_actual = opciones_estado.index(estado_actual) if estado_actual in opciones_estado else 0
+                
+                nuevo_estado = st.selectbox("Nuevo Estado", opciones_estado, index=indice_actual)
+                
+                col_lat, col_lon = st.columns(2)
+                with col_lat:
+                    lat_actual = float(datos_maq['latitud']) if pd.notnull(datos_maq['latitud']) else -27.36708
+                    default_lat = coord_clic_lat if coord_clic_lat is not None else lat_actual
+                    nueva_lat = st.number_input("Latitud", value=default_lat, format="%.6f")
                     
-                    nuevo_estado = st.selectbox("Nuevo Estado", opciones_estado, index=indice_actual)
+                with col_lon:
+                    lon_actual = float(datos_maq['longitud']) if pd.notnull(datos_maq['longitud']) else -55.89608
+                    default_lon = coord_clic_lon if coord_clic_lon is not None else lon_actual
+                    nueva_lon = st.number_input("Longitud", value=default_lon, format="%.6f")
+
+                
+                btn_actualizar_maq = st.button("Guardar Cambios", type="primary")
+
+                if btn_actualizar_maq:
+                    id_maquina = int(datos_maq['id'])
+                    database.actualizar_ubicacion_maquina(id_maquina, nuevo_estado, nueva_lat, nueva_lon)
                     
-                    col_lat, col_lon = st.columns(2)
-                    with col_lat:
-                        lat_actual = float(datos_maq['latitud']) if pd.notnull(datos_maq['latitud']) else -27.36708
-                        # Si se hace clic en el mapa usa esa coordenada, sino usa la de la máquina
-                        default_lat = coord_clic_lat if coord_clic_lat is not None else lat_actual
-                        nueva_lat = st.number_input("Latitud", value=default_lat, format="%.6f")
-                        
-                    with col_lon:
-                        lon_actual = float(datos_maq['longitud']) if pd.notnull(datos_maq['longitud']) else -55.89608
-                        default_lon = coord_clic_lon if coord_clic_lon is not None else lon_actual
-                        nueva_lon = st.number_input("Longitud", value=default_lon, format="%.6f")
-
-                    btn_actualizar_maq = st.form_submit_button("Guardar Cambios")
-
-                    if btn_actualizar_maq:
-                        id_maquina = int(datos_maq['id'])
-                        database.actualizar_ubicacion_maquina(id_maquina, nuevo_estado, nueva_lat, nueva_lon)
-                        
-                        st.success(f"Datos de {maquina_sel} actualizados correctamente.")
-                        
-                        # ---Limpiamos el pin temporal ---
-                        st.session_state.coordenadas_click = {"lat": None, "lon": None}
-                        
-                        time.sleep(1.5)
-                        st.rerun()
+                    st.success(f"Datos de {maquina_sel} actualizados correctamente.")
+                    
+                    # Limpiamos el pin temporal de la memoria
+                    st.session_state.coordenadas_click = {"lat": None, "lon": None}
+                    
+                    time.sleep(1.5)
+                    st.rerun()
             else:
                 st.warning("Debe cargar máquinas en la base de datos primero.")
                 
