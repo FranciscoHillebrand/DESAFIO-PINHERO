@@ -4,6 +4,13 @@
 
 Este proyecto es un Producto Mínimo Viable (MVP) desarrollado en Python para centralizar y agilizar las operaciones del **Grupo Piñhero y U360** (gestión de lotes y financiación) y **Emana** (geolocalización y control de estado de maquinaria en tiempo real). 
 
+🌟 **Funcionalidades Principales del MVP**
+Este prototipo está diseñado para resolver dos flujos de trabajo críticos desde una interfaz única e intuitiva:
+
+* **Gestión Comercial (U360 y Grupo Piñhero)**: Permite registrar, consultar y actualizar el estado de los lotes y sus respectivas cuotas de financiación. Los datos ingresados (ej. nuevas ventas) validan reglas de negocio en tiempo real antes de impactar en la base de datos.
+
+* **Control de Maquinaria (Emana)**: Cuenta con un módulo de geolocalización que permite visualizar, mediante un mapa interactivo, la ubicación exacta y el estado operativo de los equipos en tiempo real. Además, cuenta con un formulario para editar el estado operativo y la ubicación de las maquinarias.
+
 ---
 🏗️ **Respuestas a Decisiones de Arquitectura y Negocio:**
 
